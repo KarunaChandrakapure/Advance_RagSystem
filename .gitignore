@@ -125,4 +125,3 @@ service_account.json
 # ==========================
 .coverage
 htmlcov/
-.env.example

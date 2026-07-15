@@ -28,10 +28,15 @@ def parse_args():
         default=None,
         help="Override final retrieval top-k for evaluation.",
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Run evaluation without writing evaluation/eval_report.json.",
+    )
     return parser.parse_args()
 
 
-def run_evaluation(with_generation=False, top_k=None):
+def run_evaluation(with_generation=False, top_k=None, save_report=True):
     dataset = load_eval_dataset()
     index_metadata = load_json(INDEX_METADATA_PATH) or {}
     indexed_sources = {
@@ -102,11 +107,12 @@ def run_evaluation(with_generation=False, top_k=None):
         "summary": summarize_results(case_results),
         "cases": case_results,
     }
-    save_eval_report(report)
+    if save_report:
+        save_eval_report(report)
     return report
 
 
-def print_report(report):
+def print_report(report, saved=True):
     summary = report["summary"]
 
     print("RAG Evaluation")
@@ -143,7 +149,10 @@ def print_report(report):
             print(f"  unknown_citations: {case['citation_check']['unknown_citations']}")
 
     print()
-    print("Report saved to evaluation/eval_report.json")
+    if saved:
+        print("Report saved to evaluation/eval_report.json")
+    else:
+        print("Dry run: report was not written")
 
 
 def main():
@@ -151,8 +160,9 @@ def main():
     report = run_evaluation(
         with_generation=args.with_generation,
         top_k=args.top_k,
+        save_report=not args.dry_run,
     )
-    print_report(report)
+    print_report(report, saved=not args.dry_run)
 
 
 if __name__ == "__main__":

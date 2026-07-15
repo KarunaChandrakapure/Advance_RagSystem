@@ -19,6 +19,11 @@ def parse_args():
         action="store_true",
         help="Fail when diagnostics status is warning or not_ready.",
     )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Do not write evaluation/eval_report.json during the check.",
+    )
     return parser.parse_args()
 
 
@@ -85,8 +90,11 @@ def main():
         failures.append(f"Diagnostics status is {diagnostics_report['status']}")
 
     print()
-    evaluation_report = run_evaluation(with_generation=args.with_generation)
-    print_evaluation_report(evaluation_report)
+    evaluation_report = run_evaluation(
+        with_generation=args.with_generation,
+        save_report=not args.dry_run,
+    )
+    print_evaluation_report(evaluation_report, saved=not args.dry_run)
     if evaluation_passed(evaluation_report):
         print("[PASS] Evaluation")
     else:
