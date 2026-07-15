@@ -1,0 +1,38 @@
+[
+  {
+    "id": "leave_casual_entitlement",
+    "question": "How many casual leaves are available?",
+    "expected_answer_contains": ["12 Days per annum"],
+    "expected_source": "Leave-and-Holiday-Policy.pdf",
+    "expected_context_contains": ["Casual Leave/Sick Leave", "Entitlement: 12 Days per annum"]
+  },
+  {
+    "id": "leave_privilege_entitlement",
+    "question": "What is the privilege leave entitlement?",
+    "expected_answer_contains": ["22 Days per annum"],
+    "expected_source": "Leave-and-Holiday-Policy.pdf",
+    "expected_context_contains": ["Privilege Leave", "Entitlement: 22 Days per annum"]
+  },
+  {
+    "id": "leave_public_holidays",
+    "question": "How many declared public holidays are provided?",
+    "expected_answer_contains": ["11 days"],
+    "expected_source": "Leave-and-Holiday-Policy.pdf",
+    "expected_context_contains": ["Public Holidays", "11 days"]
+  },
+  {
+    "id": "attention_optimizer",
+    "question": "Which optimizer is used in attention mechanisms?",
+    "expected_answer_contains": ["Adam"],
+    "expected_source": "attentionallyouneed.pdf",
+    "expected_context_contains": ["Adam"]
+  },
+  {
+    "id": "not_found_ceo",
+    "question": "What is the CEO's favorite color?",
+    "expected_answer_contains": ["Not found in document"],
+    "expected_source": null,
+    "expected_context_contains": [],
+    "expect_not_found": true
+  }
+]
