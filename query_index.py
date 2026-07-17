@@ -29,7 +29,7 @@ def print_rag_result(response):
 
 
 def main():
-    query = "What are the symptoms of depression?"
+    query = "How to treat insomnia?"
     configure_terminal_encoding()
     response = answer_query(query)
     print_rag_result(response)

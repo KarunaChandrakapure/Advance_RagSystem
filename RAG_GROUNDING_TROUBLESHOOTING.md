@@ -3,6 +3,9 @@
 This document records the RAG failures diagnosed on July 17, 2026, their root
 causes, the implemented fixes, verification results, and known limitations.
 
+For the consolidated current architecture and operating instructions, see
+[RAG Implementation Guide](RAG_IMPLEMENTATION_GUIDE.md).
+
 ## System Areas Changed
 
 - `rag/generation.py`: grounding, extraction, citation filtering
@@ -262,3 +265,31 @@ Grounding should validate the exact subject and evidence locally. Deterministic
 extraction is appropriate only for narrow, high-confidence patterns. Broader
 coverage should eventually add a dedicated reranker or entailment check between
 the question, proposed answer, and every cited passage.
+
+## Retrieval and Answer-Quality Improvements
+
+The following general-purpose improvements were added after the original fixes:
+
+- Domain-neutral query rewriting removes politeness and generic question
+  framing without adding medical vocabulary by default.
+- Optional domain expansions are available for `medical`, `hr`, and
+  `technical` corpora through `RAG_QUERY_REWRITE_DOMAIN`.
+- Retrieval searches with both the original and rewritten query, then
+  deduplicates candidates. This preserves intent if a rewrite is imperfect.
+- A local `cross-encoder/ms-marco-MiniLM-L-6-v2` model reranks the combined
+  dense and BM25 candidates. If it cannot load, retrieval safely falls back to
+  lexical reranking.
+- The answer prompt uses an explicit direct-answer/supporting-details format
+  and prohibits transferring facts between related subjects.
+- Generated answers must cite at least one available source ID. Missing or
+  invented citations cause the answer to be rejected as not found.
+- Cross-encoder scores are exposed in query-service source diagnostics.
+
+The downloaded reranker is stored in the ignored local path:
+
+```text
+models/ms-marco-MiniLM-L-6-v2
+```
+
+These changes do not alter indexed embeddings or chunk text, so they do not
+require another FAISS/BM25 rebuild.

@@ -4,14 +4,18 @@ from rag.config import (
     DENSE_TOP_K,
     ENABLE_HYBRID_RETRIEVAL,
     ENABLE_PARENT_CONTEXT,
+    ENABLE_QUERY_REWRITE,
     ENABLE_RERANKING,
     FINAL_TOP_K,
     KEYWORD_TOP_K,
+    QUERY_REWRITE_DOMAIN,
 )
 from rag.keyword_retrieval import keyword_search
 from rag.logging_config import logger, log_time
 from rag.parent_context import expand_with_parent_context
 from rag.retrieval_filters import filter_documents
+from rag.query_rewriting import rewrite_query
+from rag.reranking import rerank_with_cross_encoder
 
 
 def dense_search(vector_store, query, top_k=DENSE_TOP_K, filters=None):
@@ -170,19 +174,31 @@ def expand_results_with_parent_context(results):
 
 
 def advanced_search(vector_store, query, filters=None, top_k=FINAL_TOP_K):
-    dense_results = dense_search(
-        vector_store=vector_store,
-        query=query,
-        top_k=DENSE_TOP_K,
-        filters=filters,
+    rewritten_query = (
+        rewrite_query(query, domain=QUERY_REWRITE_DOMAIN)
+        if ENABLE_QUERY_REWRITE
+        else query
     )
+    search_queries = list(dict.fromkeys([query, rewritten_query]))
+    logger.info("Retrieval queries: %s", search_queries)
+
+    dense_results = []
+    for search_query in search_queries:
+        dense_results.extend(
+            dense_search(
+                vector_store=vector_store,
+                query=search_query,
+                top_k=DENSE_TOP_K,
+                filters=filters,
+            )
+        )
 
     keyword_results = []
     if ENABLE_HYBRID_RETRIEVAL:
-        keyword_results = keyword_search(
-            query=query,
-            top_k=KEYWORD_TOP_K,
-        )
+        for search_query in search_queries:
+            keyword_results.extend(
+                keyword_search(query=search_query, top_k=KEYWORD_TOP_K)
+            )
 
     if ENABLE_HYBRID_RETRIEVAL:
         results = merge_results(dense_results, keyword_results)
@@ -198,8 +214,12 @@ def advanced_search(vector_store, query, filters=None, top_k=FINAL_TOP_K):
             for item in dense_results
         ]
 
+    candidate_limit = max(top_k * 3, top_k)
+    results = results[:candidate_limit]
+
     if ENABLE_RERANKING:
-        results = rerank_results(query, results)
+        cross_encoder_results = rerank_with_cross_encoder(query, results)
+        results = cross_encoder_results or rerank_results(query, results)
 
     results = results[:top_k]
 

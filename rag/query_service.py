@@ -107,6 +107,9 @@ def summarize_result(item):
         "keyword_score": item.get("keyword_score") if isinstance(item, dict) else None,
         "final_score": item.get("final_score") if isinstance(item, dict) else None,
         "rerank_score": item.get("rerank_score") if isinstance(item, dict) else None,
+        "cross_encoder_score": (
+            item.get("cross_encoder_score") if isinstance(item, dict) else None
+        ),
         "preview": (doc.page_content or "")[:500],
     }
 

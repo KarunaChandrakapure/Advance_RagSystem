@@ -1,17 +1,16 @@
 {
-  "with_generation": true,
+  "with_generation": false,
   "indexed_sources": [
-    "04-Policy-Manual-Apr-2016-excl-SAICA.pdf",
-    "Company-Policy-and-Procedure-June-1.18-V6.0.pdf",
-    "Leave-and-Holiday-Policy.pdf"
+    "Current Essentials of Medicine.pdf",
+    "standard-treatment-guidelines.pdf"
   ],
   "summary": {
     "total_cases": 5,
-    "evaluated_cases": 4,
-    "skipped_cases": 1,
-    "retrieval_passed": 4,
-    "answer_passed": 4,
-    "citation_passed": 4,
+    "evaluated_cases": 1,
+    "skipped_cases": 4,
+    "retrieval_passed": 1,
+    "answer_passed": 1,
+    "citation_passed": 1,
     "retrieval_pass_rate": 1.0,
     "answer_pass_rate": 1.0,
     "citation_pass_rate": 1.0
@@ -20,133 +19,23 @@
     {
       "id": "leave_casual_entitlement",
       "question": "How many casual leaves are available?",
-      "retrieval": {
-        "source_hit": true,
-        "context_hit": true,
-        "missing_context": [],
-        "sources_found": [
-          "Leave-and-Holiday-Policy.pdf"
-        ],
-        "retrieved_count": 4
-      },
-      "retrieval_passed": true,
-      "answer": "The casual leave/sick leave entitlement is 12 Days per annum [S1, pages 1-5].\n\nSources Used:\n[S1] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S2] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S3] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S4] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n\nSource Chunks:\n[S1]\n...he month. | | | | | A minimum of 3 | | | | | days continuous | | | | | leave is to be taken | | | | | for the purpose of | | | | | availing Leave | | | | | Travel | | | | | Allowance (LTA). | | | | | Weekly holidays | | | | | and / or other | | | | | official holiday(s) | | | | | may be prefixed and | | | | | / or suffixed while | | | | | availing earned | | | | | leave same shall not | | | | | be counted under | | | | | availed leave. | | | | | | | Casual Leave/Sick Leave | If employees are required to be absent from work due to unplanned personal commitment they can avail casual leave. Employees who are unwell are entitled to take sick leave. Entitlement: 12 Days per annum | In case Leave...\n\nParent Context:\n..., as Standard\nIf employees are required to be absent from work proof. Leave\ndue to unplanned personal commitment they can Application\nCasual Leave/Sick avail casual leave. Employees who are unwell are Unused Casual / on\nLeave entitled to take sick leave. Sick Leave will HR System\nlapse by the end of with Line\nEntitlement: 12 Days per annum the year...\n\n[S2]\n...Privilege Leave leave, ranging from a day, a week or more. Such for the purpose of HR System leave is normally planned in advance. availing Leave with Line Travel Manager Entitlement: 22 Days per annum Allowance (LTA). Approval Weekly holidays and / or other official holiday(s) may be prefixed and / or suffixed while availing earned leave same shall not be counted under availed leave. In case Leave availed for 3 days or more at a stretch on account of Sickness, Line manager can ask for a Medical Certificate / Doctor's prescription, as Standard If employees are required to be absent from work proof. Leave due to unplanned personal commitment they can Application Casual Leave/Sick avail casual...\n\n[S3]\n...ssibly charts,plots,diagrams, or formula graphics Standard Leave As per Parenting Application Benefits Policy As per Parenting on Paternity leave Benefits Policy HR System Entitlement: 20 working Days per annum with Line Manager Approval An employee availing loss of pay will not be entitled to salary and any other employee benefits from the day he/she is absent till the day he/she resumes duty as approved by the Manager/company. All weekly, national Standard and festival Leave holidays will be Application considered while on HR Employees who have exhausted all their Privilege calculating leave System with Leave and Casual Leave/Sick Leave along with any under loss of pay. Line carry forward...\n\n[S4]\n...| | | | | active months on | | | | | service in | | | | | Performance | | | | | Review period. | | | | | | | [/TABLE 1] [TABLE 2] Standard Leave Application on HR System with Line Manager Approval Additional Department Head and HR Approval [/TABLE 2] [TABLE 3] Employees who have exhausted all their Privilege Leave and Casual Leave/Sick Leave along with any carry forward leave can apply Leave without pay with prior consent from HR. Leave Approval in such cases is basis HR & Line manager discretion only. [/TABLE 3] [GRAPHS OR DIAGRAM CONTENT] Page contains 114 vector during drawing objects(s) possibly charts,plots,diagrams, or formula graphics An employee is entitled for Bereavement in case o...",
-      "answer_check": {
-        "answer_hit": true,
-        "missing_answer": [],
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ]
-      },
-      "citation_check": {
-        "citation_hit": true,
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "source_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "unknown_citations": []
-      },
-      "answer_passed": true,
-      "citation_passed": true
+      "skipped": true,
+      "skip_reason": "Expected source is not indexed: Leave-and-Holiday-Policy.pdf",
+      "retrieval_passed": false
     },
     {
       "id": "leave_privilege_entitlement",
       "question": "What is the privilege leave entitlement?",
-      "retrieval": {
-        "source_hit": true,
-        "context_hit": true,
-        "missing_context": [],
-        "sources_found": [
-          "Leave-and-Holiday-Policy.pdf"
-        ],
-        "retrieved_count": 4
-      },
-      "retrieval_passed": true,
-      "answer": "The privilege leave entitlement is 22 Days per annum [S1, pages 1-5].\n\nSources Used:\n[S1] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S2] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S3] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S4] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n\nSource Chunks:\n[S1]\n...] [FORMULA BLOCK 4] official holiday(s), [/FORMULA BLOCK 4] [FORMULA BLOCK 5] be prefixed and / or [/FORMULA BLOCK 5] [TABLE 1] Bereavement Leave | Bereavement leave allows an employee to receive paid leave because of the death of any immediate/ close family member (e.g. spouse, child, parent, sibling, parents-in-laws). Entitlement: 5 Days | An employee is entitled for Bereavement in case of death of any immediate close family member. Weekly holidays and / or other official holiday(s), Casual Leave, Earned Leave may be prefixed and / or suffixed while availing bereavement leave | Standard Leave Application on HR System with Line Manager Approval | | | Relocation Transfer Leave | All Employee...\n\nParent Context:\n..., as Standard\nIf employees are required to be absent from work proof. Leave\ndue to unplanned personal commitment they can Application\nCasual Leave/Sick avail casual leave. Employees who are unwell are Unused Casual / on\nLeave entitled to take sick leave. Sick Leave will HR System\nlapse by the end of with Line\nEntitlement: 12 Days per annum the year...\n\n[S2]\n...e counted under availed leave Maternity/Adoption As per Parenting As per Parenting -Leave Benefits Policy Benefits Policy [FORMULA BLOCK 1] Entitlement: 22 Days per annum Allowance (LTA). Approval [/FORMULA BLOCK 1] [FORMULA BLOCK 2] and / or other official holiday(s) [/FORMULA BLOCK 2] [FORMULA BLOCK 3] / or suffixed while [/FORMULA BLOCK 3] [FORMULA BLOCK 4] Certificate / [/FORMULA BLOCK 4] [FORMULA BLOCK 5] and / or other official holiday(s) [/FORMULA BLOCK 5] [FORMULA BLOCK 6] / or suffixed shall [/FORMULA BLOCK 6] [FORMULA BLOCK 7] Maternity/Adoption As per Parenting As per Parenting [/FORMULA BLOCK 7] [TABLE 1] Leave | Description | Rules | | | Approvals | | | | | Privilege Leave | Emp...\n\n[S3]\n...ssibly charts,plots,diagrams, or formula graphics Standard Leave As per Parenting Application Benefits Policy As per Parenting on Paternity leave Benefits Policy HR System Entitlement: 20 working Days per annum with Line Manager Approval An employee availing loss of pay will not be entitled to salary and any other employee benefits from the day he/she is absent till the day he/she resumes duty as approved by the Manager/company. All weekly, national Standard and festival Leave holidays will be Application considered while on HR Employees who have exhausted all their Privilege calculating leave System with Leave and Casual Leave/Sick Leave along with any under loss of pay. Line carry forward...\n\n[S4]\n...Privilege Leave leave, ranging from a day, a week or more. Such for the purpose of HR System leave is normally planned in advance. availing Leave with Line Travel Manager Entitlement: 22 Days per annum Allowance (LTA). Approval Weekly holidays and / or other official holiday(s) may be prefixed and / or suffixed while availing earned leave same shall not be counted under availed leave. In case Leave availed for 3 days or more at a stretch on account of Sickness, Line manager can ask for a Medical Certificate / Doctor's prescription, as Standard If employees are required to be absent from work proof. Leave due to unplanned personal commitment they can Application Casual Leave/Sick avail casual...",
-      "answer_check": {
-        "answer_hit": true,
-        "missing_answer": [],
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ]
-      },
-      "citation_check": {
-        "citation_hit": true,
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "source_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "unknown_citations": []
-      },
-      "answer_passed": true,
-      "citation_passed": true
+      "skipped": true,
+      "skip_reason": "Expected source is not indexed: Leave-and-Holiday-Policy.pdf",
+      "retrieval_passed": false
     },
     {
       "id": "leave_public_holidays",
       "question": "How many declared public holidays are provided?",
-      "retrieval": {
-        "source_hit": true,
-        "context_hit": true,
-        "missing_context": [],
-        "sources_found": [
-          "04-Policy-Manual-Apr-2016-excl-SAICA.pdf",
-          "Company-Policy-and-Procedure-June-1.18-V6.0.pdf",
-          "Leave-and-Holiday-Policy.pdf"
-        ],
-        "retrieved_count": 4
-      },
-      "retrieval_passed": true,
-      "answer": "The declared public holiday entitlement is 11 days [S1, pages 1-5].\n\nSources Used:\n[S1] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S2] Leave-and-Holiday-Policy.pdf, pages 1-5, section: Document start\n[S3] 04-Policy-Manual-Apr-2016-excl-SAICA.pdf, pages 13-14, section: 6.4 ANNUAL LEAVE\n[S4] Company-Policy-and-Procedure-June-1.18-V6.0.pdf, pages 1-85, section: Document start\n\nSource Chunks:\n[S1]\n...| | leave is to be taken | | | | | for the purpose of | | | | | availing Leave | | | | | Travel | | | | | Allowance (LTA). | | | | | Weekly holidays | | | | | and / or other | | | | | official holiday(s) | | | | | may be prefixed and | | | | | / or suffixed while | | | | | availing earned | | | | | leave same shall not | | | | | be counted under | | | | | availed leave. | | | | | | | Casual Leave/Sick Leave | If employees are required to be absent from work due to unplanned personal commitment they can avail casual leave. Employees who are unwell are entitled to take sick leave. Entitlement: 12 Days per annum | In case Leave availed for 3 days or more at a stretch on account of Sickness, Lin...\n\nParent Context:\n.../\nApplication\nclose family member (e.g. spouse, child, parent, Weekly holidays\nBereavement on\nsibling, parents-in-laws). and / or other\nLeave HR System\nofficial holiday(s),\nwith Line\nCasual Leave,\nEntitlement: 5 Days Manager\nEarned Leave may\nApproval\nbe prefixed and / or\nsuffixed while\navailing\nbereavement leave\nStandard\nAll Employees who are\nLeave...\n\n[S2]\n...family member. Leave paid leave because of the death of any immediate/ Application close family member (e.g. spouse, child, parent, Weekly holidays Bereavement on sibling, parents-in-laws). and / or other Leave HR System official holiday(s), with Line Casual Leave, Entitlement: 5 Days Manager Earned Leave may Approval be prefixed and / or suffixed while availing bereavement leave Standard All Employees who are Leave relocated/transferred from one city/town to another The relocation leave Application are entitled to avail relocation transfer leave. will need to be Relocation on Employees who initiate a transfer request on their availed within 3 Transfer Leave HR System own will not be eligib...\n\n[S3]\n...e dates of requested leave and submitted to the Staff Partner for approval. (Please do not submit leave forms at the last minute i.e. a few days before you plan to take the leave, as provisions need to be made.) Job assignments and time deadlines must be considered when application for annual leave is made. MD ACCOUNTANTS & AUDITORS INC. - 13 - [FORMULA BLOCK 1] 15-day statutory minimum. MD ACCOUNTANTS & AUDITORS INC. - 13 -[/FORMULA BLOCK 2] Religious days, other than the prescribed public holidays in South Africa, are regarded as applications for annual leave. You will be required to take part of your annual leave during the Company’s annual closure. No annual leave will be granted during...\n\nParent Context:\n...e is made.\nMD ACCOUNTANTS & AUDITORS INC. - 13 -\n[FORMULA BLOCK 1]\n15-day statutory minimum.\nMD ACCOUNTANTS & AUDITORS INC. - 13 -[/FORMULA BLOCK 2]\nReligious days, other than the prescribed public holidays in South Africa, are regarded as applications for\nannual leave.\nYou will be required to take part of your annual leave during the Company’s ann...\n\n[S4]\n...TriageLogic is perceived by its business associates, the media, legislators, regulatory agencies, special interest groups, and the general public is a direct result of the external communications activities carried out by our management and employees. These external relations have a significant impact on our business. In order to present the best image of TriageLogic, it is important that the messages we communicate are consistent with Company philosophy, policies and procedures. [TABLE 1] Core 27 & 28 | TriageLogic provides staff with initial and ongoing training. A copy of [TABLE 2] all training provided will stay on file and in shared sugar sync folders. Any changes in rules or nformatio...\n\nParent Context:\n...an\naccounting of disclosures of PHI to Triage within one (1) business days of receipt.\n(d) Reports of Improper Use or Disclosure and Cooperation. Service Providers shall\nreport in writing to Triage within one (1) business day of discovery any use or\ndisclosure of PHI not provided for or allowed by this Policy. Service Providers shall\ncooperate with...",
-      "answer_check": {
-        "answer_hit": true,
-        "missing_answer": [],
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ]
-      },
-      "citation_check": {
-        "citation_hit": true,
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "source_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "unknown_citations": []
-      },
-      "answer_passed": true,
-      "citation_passed": true
+      "skipped": true,
+      "skip_reason": "Expected source is not indexed: Leave-and-Holiday-Policy.pdf",
+      "retrieval_passed": false
     },
     {
       "id": "attention_optimizer",
@@ -163,40 +52,11 @@
         "context_hit": true,
         "missing_context": [],
         "sources_found": [
-          "Company-Policy-and-Procedure-June-1.18-V6.0.pdf"
+          "Current Essentials of Medicine.pdf"
         ],
         "retrieved_count": 4
       },
-      "retrieval_passed": true,
-      "answer": "Not found in document.\n\nSources Used:\n[S1] Company-Policy-and-Procedure-June-1.18-V6.0.pdf, pages 1-85, section: Document start\n[S2] Company-Policy-and-Procedure-June-1.18-V6.0.pdf, pages 1-85, section: Document start\n[S3] Company-Policy-and-Procedure-June-1.18-V6.0.pdf, pages 1-85, section: Document start\n[S4] Company-Policy-and-Procedure-June-1.18-V6.0.pdf, pages 1-85, section: Document start\n\nSource Chunks:\n[S1]\n...ger/supervisor if they are unsure as to what information is confidential. Outside inquiries regarding TriageLogic should be referred to the CEO. The CEO serves as an information channel for news media and for any person or organization outside the Company. He/she is responsible for approval of press releases, responding to media inquiries, and coordinating interviews with the media. TriageLogic has a Patient Confidentiality Acknowledgement (This is part of the HIPAA form) form that is presented to each newly hired employee. All employees are required to read this Acknowledgement and agree to its contents. Questions relating to confidentiality or possible violations of its provisions should b...\n\nParent Context:\n...date June 4, 2018\nVersion 6.0\nApproved By:\nCharu G. Raheja, PhD\nChair/CEO\nTriageLogic, LL\n[FORMULA BLOCK 1]\nChair/CEO\n[/FORMULA BLOCK 1]\nTABLE OF CONTENTS\nNote: this covers:\nhttps://accreditnet.urac.org/Application/3271/Evidence\nCore Standards 1 to 40\nI. Welcome Core 2\nII. General TriageLogic Policy Core 3\nIII. Compliance Core 4, 5, 10\nIV. Business...\n\n[S2]\n...ination. It is the policy of TriageLogic that all applicants and employees are entitled to equal employment opportunity regardless of race, color, religion or creed, gender (including pregnancy or related medical conditions), national origin, age, disability, marital status, sexual orientation, veteran status or other protected characteristics as required by local, state and federal law. In compliance with the provisions of all applicable state and federal civil rights laws, every effort will be made to employ the most qualified individuals without regard to the above factors. Additionally, it is and shall continue to be the Company’s policy to provide promotion and advancement opportunities...\n\n[S3]\n.... CORE 7b 3. Enter into a written contract with contractor to satisfy URAC requirements CORE 8 a-• - h [FORMULA BLOCK 1] Responsible: Chair/CEO and Medical Director COO [/FORMULA BLOCK 1] [FORMULA BLOCK 2] Purpose: TriageLogic (“TL”) developed and implemented a Delegation Oversight Program in an [/FORMULA BLOCK 2] [TABLE 1] | | will prov ferred to of Del legating elegate view all Explo Meet Due D curren Revie policy ch party m the de ter into a | | | | | | | | | | | th contrac | | | | | [GRAPHS OR DIAGRAM CONTENT] Page contains 22 vector during drawing objects(s) possibly charts,plots,diagrams, or formula graphics Once a delegate has been selected, there must be a slow implementation of clie...\n\n[S4]\n...tain employees in compliance with this policy. The signature authority matrix will be updated for specific transactions and reported to the CEO office. Employees with signature authority are responsible for assuring thefollowing: • An understanding of what is being approved • Specifies the responsibilities being delegated to the contractor and those retained in the organization CORE 8a • The information and supporting documentation is accurate and complete • The transaction is allowable, legal, reasonable and justified • Services performed by delegate is in accordance the Company’s requirements and the requirements by the company’s certification requirements (such as URAC) CORE 8b • There ar...",
-      "answer_check": {
-        "answer_hit": true,
-        "missing_answer": [],
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ]
-      },
-      "citation_check": {
-        "citation_hit": true,
-        "citation_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "source_ids": [
-          "[S1]",
-          "[S2]",
-          "[S3]",
-          "[S4]"
-        ],
-        "unknown_citations": []
-      },
-      "answer_passed": true,
-      "citation_passed": true
+      "retrieval_passed": true
     }
   ]
 }

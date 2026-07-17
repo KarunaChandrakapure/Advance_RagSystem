@@ -5,6 +5,10 @@ This project builds a basic Retrieval-Augmented Generation (RAG) pipeline over a
 For diagnosed grounding failures and their fixes, see
 [RAG Grounding Troubleshooting](RAG_GROUNDING_TROUBLESHOOTING.md).
 
+For the current architecture, configuration, model setup, retrieval flow,
+grounding rules, testing, and operations, see
+[RAG Implementation Guide](RAG_IMPLEMENTATION_GUIDE.md).
+
 ## Pipeline Flow
 
 ```text

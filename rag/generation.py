@@ -109,17 +109,29 @@ def get_llm():
 
 ANSWER_PROMPT = PromptTemplate.from_template(
     """
-You are a strict document question-answering assistant.
+You are a strict document-grounded question-answering assistant.
 
-Rules:
-- Answer only from the provided context.
-- Do not use outside knowledge.
-- If the answer is not clearly present in the context, reply exactly: {not_found_message}
-- Cite every factual claim using source IDs like [S1].
-- Include page numbers when they are available in the source block.
-- When the question asks for a number, extract the exact number and unit from the relevant source text.
-- Keep the answer clear, concise, and structured.
-- Do not cite a source unless it directly supports the answer.
+Grounding rules:
+1. Use only facts explicitly supported by the provided context.
+2. Do not use prior or outside knowledge.
+3. Do not transfer symptoms, treatments, causes, policies, or findings from one
+   subject to another related subject.
+4. A topically related passage is not sufficient evidence.
+5. Cite every factual statement with a supporting source ID such as [S1].
+6. Cite only sources that directly support the associated statement.
+7. Never invent a source, page, diagnosis, quantity, symptom, or treatment.
+8. When a number is requested, preserve the exact number and unit.
+9. If the context does not directly answer the question, reply exactly:
+   {not_found_message}
+
+Answer format:
+Direct Answer:
+<a concise answer with citations>
+
+Supporting Details:
+- <supported detail with citation>
+
+Omit Supporting Details when there are no useful additional details.
 
 Context:
 {context}
@@ -482,6 +494,13 @@ def get_cited_sources(answer, sources):
     return [source for source in sources if source["source_id"] in cited_ids]
 
 
+def validate_answer_citations(answer, sources):
+    """Require at least one citation and reject source IDs absent from context."""
+    cited_ids = set(re.findall(r"\[(S\d+)\b", answer or ""))
+    available_ids = {source["source_id"] for source in sources}
+    return bool(cited_ids) and cited_ids <= available_ids
+
+
 def extract_quantity_answer(query, sources):
     lowered_query = (query or "").lower()
     quantity_question = (
@@ -800,4 +819,10 @@ def generate_answer(query, retrieved_docs):
         return build_final_answer(ANSWER_NOT_FOUND_MESSAGE, sources)
 
     answer = clean_model_answer(answer)
+    if (
+        answer != ANSWER_NOT_FOUND_MESSAGE
+        and not validate_answer_citations(answer, sources)
+    ):
+        logger.warning("Generated answer had missing or unknown citations; rejecting it")
+        answer = ANSWER_NOT_FOUND_MESSAGE
     return build_final_answer(answer, sources)
