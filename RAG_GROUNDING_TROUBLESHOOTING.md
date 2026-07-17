@@ -293,3 +293,17 @@ models/ms-marco-MiniLM-L-6-v2
 
 These changes do not alter indexed embeddings or chunk text, so they do not
 require another FAISS/BM25 rebuild.
+
+### Citation-format false rejection
+
+The local 3B model did not always follow the exact `[S1]` citation syntax. The
+answer contained valid document content, but strict post-generation validation
+replaced it with `Not found in document.` Common source formats are now
+normalized before validation, while missing and unknown source IDs remain
+rejected.
+
+### Repeated answer blocks
+
+The same model can repeat a complete response until reaching the generation
+limit. Output cleanup now detects a repeated opening line and retains the first
+complete cited block.

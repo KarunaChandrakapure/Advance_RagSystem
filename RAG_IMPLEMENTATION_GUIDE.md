@@ -280,6 +280,13 @@ Citation-ID validation confirms source existence, not semantic entailment. A
 future claim-level verifier can check whether every cited passage truly supports
 its sentence.
 
+Common model citation variants such as `[Source 1]`, `(S1)`, and `[1]` are
+normalized to `[S1]` before validation. This preserves strict source-ID checks
+without falsely rejecting an otherwise grounded answer because of formatting.
+
+Small-model output cleanup also removes repeated complete answer blocks when
+the model repeats its opening line while generating toward the token limit.
+
 ## Page-Aware Source Metadata
 
 Parent sections retain page-tagged text segments. During token splitting, every

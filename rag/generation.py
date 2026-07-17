@@ -124,14 +124,12 @@ Grounding rules:
 9. If the context does not directly answer the question, reply exactly:
    {not_found_message}
 
-Answer format:
-Direct Answer:
-<a concise answer with citations>
-
-Supporting Details:
-- <supported detail with citation>
-
-Omit Supporting Details when there are no useful additional details.
+Required answer format:
+- Write a concise answer.
+- End every sentence or bullet with one or more citations in exactly this form:
+  [S1]
+- Use only the source IDs shown in Context.
+- Do not write "Source 1", page-only citations, or a references section.
 
 Context:
 {context}
@@ -450,7 +448,34 @@ def clean_model_answer(answer):
         if marker in answer:
             answer = answer.split(marker, 1)[0].strip()
 
+    # Small local models sometimes repeat the complete answer until they hit
+    # max_new_tokens. Keep the first complete block when its opening line
+    # appears again.
+    first_line = next(
+        (line.strip() for line in answer.splitlines() if line.strip()),
+        "",
+    )
+    if len(first_line) >= 20:
+        repeated_at = answer.find(first_line, len(first_line))
+        if repeated_at != -1:
+            answer = answer[:repeated_at].strip()
+
     return answer or ANSWER_NOT_FOUND_MESSAGE
+
+
+def normalize_citation_syntax(answer):
+    """Normalize common model citation variants to the required [S#] form."""
+    answer = answer or ""
+    patterns = [
+        (r"\[\s*Source\s+S?(\d+)\s*\]", r"[S\1]"),
+        (r"\[\s*Source\s*:\s*S?(\d+)\s*\]", r"[S\1]"),
+        (r"\[\s*(\d+)\s*\]", r"[S\1]"),
+        (r"\(\s*S(\d+)\s*\)", r"[S\1]"),
+        (r"\bSource\s+S(\d+)\b", r"[S\1]"),
+    ]
+    for pattern, replacement in patterns:
+        answer = re.sub(pattern, replacement, answer, flags=re.IGNORECASE)
+    return answer
 
 
 def format_sources_used(sources):
@@ -818,7 +843,8 @@ def generate_answer(query, retrieved_docs):
         logger.exception("LLM fallback generation failed")
         return build_final_answer(ANSWER_NOT_FOUND_MESSAGE, sources)
 
-    answer = clean_model_answer(answer)
+    logger.debug("Raw model answer: %s", answer)
+    answer = normalize_citation_syntax(clean_model_answer(answer))
     if (
         answer != ANSWER_NOT_FOUND_MESSAGE
         and not validate_answer_citations(answer, sources)
