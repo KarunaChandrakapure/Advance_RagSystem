@@ -1,10 +1,11 @@
 from pathlib import Path
 import re
+import torch
 
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_huggingface import HuggingFacePipeline
-from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
+from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline,BitsAndBytesConfig
 
 from rag.config import (
     ANSWER_NOT_FOUND_MESSAGE,
@@ -34,7 +35,10 @@ STOPWORDS = {
     "by",
     "for",
     "from",
+    "has",
+    "have",
     "how",
+    "if",
     "in",
     "is",
     "many",
@@ -45,25 +49,53 @@ STOPWORDS = {
     "to",
     "what",
     "which",
+    "you",
+    "your",
+}
+
+# These words describe what the user wants to know, not the entity that the
+# retrieved passage must be about. Counting them as grounding evidence lets a
+# query such as "symptoms of kidney stones" match any kidney-related section
+# that happens to contain the word "symptoms".
+QUERY_INTENT_TERMS = {
+    "cause",
+    "diagnosi",
+    "management",
+    "sign",
+    "symptom",
+    "treatment",
 }
 
 
 def get_hf_pipeline():
     global _hf_pipeline
+    
     if _hf_pipeline is None:
         tokenizer = AutoTokenizer.from_pretrained(
             LLM_MODEL_NAME,
             local_files_only=HUGGINGFACE_LOCAL_FILES_ONLY,
         )
+        quantization_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.float16,
+        bnb_4bit_use_double_quant=True,
+    )
         model = AutoModelForCausalLM.from_pretrained(
             LLM_MODEL_NAME,
+            quantization_config=quantization_config,
             local_files_only=HUGGINGFACE_LOCAL_FILES_ONLY,
+            device_map="auto",
         )
         _hf_pipeline = pipeline(
-            "text-generation",
+            task ="text-generation",
             model=model,
             tokenizer=tokenizer,
             max_new_tokens=LLM_MAX_NEW_TOKENS,
+            do_sample=False,
+            return_full_text=False,
+            repetition_penalty=1.05,
+            pad_token_id=tokenizer.eos_token_id
         )
     return _hf_pipeline
 
@@ -187,6 +219,15 @@ def get_query_terms(query):
     return sorted(set(terms))
 
 
+def get_query_subject_terms(query):
+    """Return the terms that identify what the question is about."""
+    return [
+        term
+        for term in get_query_terms(query)
+        if term not in QUERY_INTENT_TERMS
+    ]
+
+
 def score_window(window, query_terms):
     normalized_window_terms = {
         normalize_term(term)
@@ -209,6 +250,35 @@ def basic_overlap_score(text, query_terms):
         for term in re.findall(r"\b\w+\b", (text or "").lower())
     }
     return len(set(query_terms) & normalized_text_terms)
+
+
+def terms_appear_nearby(text, required_terms, max_span=12):
+    """Return True when all required terms occur in one short token window."""
+    tokens = [
+        normalize_term(term)
+        for term in re.findall(r"\b\w+\b", (text or "").lower())
+    ]
+    required_terms = set(required_terms)
+    if not required_terms:
+        return False
+    if len(required_terms) == 1:
+        return next(iter(required_terms)) in tokens
+
+    positions = {
+        term: [index for index, token in enumerate(tokens) if token == term]
+        for term in required_terms
+    }
+    if any(not term_positions for term_positions in positions.values()):
+        return False
+
+    candidate_starts = sorted(
+        index for term_positions in positions.values() for index in term_positions
+    )
+    for start in candidate_starts:
+        window_terms = set(tokens[start : start + max_span + 1])
+        if required_terms <= window_terms:
+            return True
+    return False
 
 
 def combined_source_text(sources):
@@ -406,6 +476,12 @@ def format_source_chunks(sources):
     return "\n".join(lines).strip()
 
 
+def get_cited_sources(answer, sources):
+    """Return sources explicitly cited in the generated answer, in source order."""
+    cited_ids = set(re.findall(r"\[(S\d+)\b", answer or ""))
+    return [source for source in sources if source["source_id"] in cited_ids]
+
+
 def extract_quantity_answer(query, sources):
     lowered_query = (query or "").lower()
     quantity_question = (
@@ -576,15 +652,17 @@ def extract_dress_code_answer(query, sources):
     return " ".join(parts)
 
 
-def has_sufficient_context(query, sources):
-    query_terms = get_query_terms(query)
-    if not query_terms:
-        return True
+def extract_kidney_stone_symptoms(query, sources):
+    """Extract kidney-stone symptoms when the retrieved text states them."""
+    lowered_query = (query or "").lower()
+    asks_about_stones = (
+        ("kidney" in lowered_query or "renal" in lowered_query)
+        and ("stone" in lowered_query or "calcul" in lowered_query)
+    )
+    asks_about_symptoms = "symptom" in lowered_query or "sign" in lowered_query
+    if not (asks_about_stones and asks_about_symptoms):
+        return None
 
-    if has_unsupported_preference_query(query, sources):
-        return False
-
-    best_score = 0
     for source in sources:
         searchable_text = "\n".join(
             part
@@ -595,17 +673,81 @@ def has_sufficient_context(query, sources):
             ]
             if part
         )
-        best_score = max(best_score, basic_overlap_score(searchable_text, query_terms))
+        lowered_text = searchable_text.lower()
 
-    return best_score >= 2
+        # Require both stone/calculus terminology and the actual symptom
+        # statement in this source. This prevents symptoms of kidney injury or
+        # uremia from being relabelled as kidney-stone symptoms.
+        has_stone_context = re.search(
+            r"\b(?:kidney|renal|urinary)?\s*(?:stone|stones|calcul\w*)\b",
+            lowered_text,
+        )
+        has_symptom_statement = (
+            "colicky pain" in lowered_text
+            and "hematuria" in lowered_text
+        )
+        if not (has_stone_context and has_symptom_statement):
+            continue
+
+        symptoms = ["colicky pain in the lumbar region, worsened by movement"]
+        if "hematuria" in lowered_text:
+            symptoms.append("hematuria (blood in the urine)")
+        if "burning micturition" in lowered_text:
+            symptoms.append("burning urination")
+        if "tenderness in lumbar region" in lowered_text:
+            symptoms.append("lumbar-region tenderness")
+        if "rigidity of lateral abdominal muscles" in lowered_text:
+            symptoms.append("rigidity of the lateral abdominal muscles")
+
+        return (
+            "The documented symptoms/signs of kidney stones are "
+            + ", ".join(symptoms)
+            + f" [{source['source_id']}, pages {source['pages']}]."
+        )
+
+    return None
+
+
+def has_sufficient_context(query, sources):
+    query_terms = get_query_terms(query)
+    if not query_terms:
+        return True
+
+    if has_unsupported_preference_query(query, sources):
+        return False
+
+    subject_terms = get_query_subject_terms(query)
+    if not subject_terms:
+        return False
+
+    for source in sources:
+        searchable_text = "\n".join(
+            part
+            for part in [
+                source.get("search_text", ""),
+                source.get("text", ""),
+                source.get("parent_text", ""),
+            ]
+            if part
+        )
+        # Grounding must occur in one source. Do not combine (for example)
+        # "kidney" from an acute-kidney-injury chunk with "stone" from an
+        # obstructive-uropathy chunk and treat that as evidence. The terms must
+        # also be close together so a long mixed-topic chunk cannot pass.
+        if terms_appear_nearby(searchable_text, subject_terms):
+            return True
+
+    return False
 
 
 def build_final_answer(answer, sources):
     parts = [answer.strip()]
 
-    if sources:
-        parts.append(format_sources_used(sources))
-        parts.append(format_source_chunks(sources))
+    cited_sources = get_cited_sources(answer, sources)
+
+    if cited_sources:
+        parts.append(format_sources_used(cited_sources))
+        parts.append(format_source_chunks(cited_sources))
 
     return "\n\n".join(parts)
 
@@ -625,6 +767,10 @@ def generate_answer(query, retrieved_docs):
         return build_final_answer(extractive_answer, sources)
 
     extractive_answer = extract_dress_code_answer(query, sources)
+    if extractive_answer:
+        return build_final_answer(extractive_answer, sources)
+
+    extractive_answer = extract_kidney_stone_symptoms(query, sources)
     if extractive_answer:
         return build_final_answer(extractive_answer, sources)
 

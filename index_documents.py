@@ -16,7 +16,7 @@ from rag.index_metadata import (
     index_is_current,
     load_json,
 )
-from rag.ingestion import calculate_file_hash, read_documents_from_paths, resolve_pdf_paths
+from rag.backup_ingestion import calculate_file_hash, read_documents_from_paths, resolve_pdf_paths
 from rag.keyword_retrieval import save_bm25_index
 from rag.logging_config import logger, log_time
 from rag.preflight import analyze_corpus

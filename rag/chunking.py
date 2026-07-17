@@ -68,6 +68,7 @@ def start_parent_section(doc, heading, section_path):
         "page_start": doc["page"],
         "page_end": doc["page"],
         "text": "",
+        "text_segments": [],
         "extraction_methods": {doc.get("extraction_method")},
         "page_types": {doc.get("page_type")},
         "table_count": doc.get("table_count", 0),
@@ -77,6 +78,15 @@ def start_parent_section(doc, heading, section_path):
         "ocr_skipped_count": 1 if doc.get("ocr_skipped_reason") else 0,
         "seen_pages": {doc["page"]},
     }
+
+
+def append_parent_text(section, text, page):
+    text = (text or "").strip()
+    if not text:
+        return
+
+    section["text"] += ("\n" if section["text"] else "") + text
+    section["text_segments"].append({"page": page, "text": text})
 
 
 def update_parent_metadata(section, doc):
@@ -163,7 +173,7 @@ def build_parent_sections(documents):
                 heading_stack = update_heading_stack(heading_stack, heading)
                 section_path = get_section_path(heading_stack)
                 current_section = start_parent_section(doc, heading, section_path)
-                current_section["text"] = line
+                append_parent_text(current_section, line, doc["page"])
                 continue
 
             if current_section is None:
@@ -173,13 +183,53 @@ def build_parent_sections(documents):
                     section_path="Document start",
                 )
 
-            current_section["text"] += "\n" + line
+            append_parent_text(current_section, line, doc["page"])
             update_parent_metadata(current_section, doc)
 
     if current_section:
         parent_sections.append(current_section)
 
     return parent_sections
+
+
+def split_page_segments_by_tokens(text_segments, max_tokens):
+    """Split text while retaining the page associated with every word."""
+    word_records = []
+    for segment in text_segments:
+        word_records.extend(
+            (word, segment["page"])
+            for word in segment.get("text", "").split()
+        )
+
+    if not word_records:
+        return []
+
+    if len(word_records) <= max_tokens:
+        pages = [page for _, page in word_records]
+        return [{
+            "text": " ".join(word for word, _ in word_records),
+            "page_start": min(pages),
+            "page_end": max(pages),
+        }]
+
+    chunks = []
+    overlap = min(get_adaptive_overlap(len(word_records)), max_tokens - 1)
+    step = max_tokens - overlap
+    start = 0
+
+    while start < len(word_records):
+        records = word_records[start : start + max_tokens]
+        pages = [page for _, page in records]
+        chunks.append({
+            "text": " ".join(word for word, _ in records),
+            "page_start": min(pages),
+            "page_end": max(pages),
+        })
+        if start + max_tokens >= len(word_records):
+            break
+        start += step
+
+    return chunks
 
 
 def build_child_chunks(parent_sections):
@@ -191,18 +241,32 @@ def build_child_chunks(parent_sections):
         if not parent_text:
             continue
 
-        child_texts = split_text_by_tokens(parent_text, CHILD_CHUNK_TOKENS)
+        child_records = split_page_segments_by_tokens(
+            parent.get("text_segments") or [
+                {"page": parent["page_start"], "text": parent_text}
+            ],
+            CHILD_CHUNK_TOKENS,
+        )
         parent_token_count = count_tokens(parent_text)
         extraction_methods = sorted(
             method for method in parent["extraction_methods"] if method
         )
         page_types = sorted(page_type for page_type in parent["page_types"] if page_type)
 
-        for child_index, child_text in enumerate(child_texts, start=1):
+        for child_index, child_record in enumerate(child_records, start=1):
+            child_text = child_record["text"]
             token_count = count_tokens(child_text)
 
-            if token_count < MIN_CHILD_CHUNK_TOKENS and len(child_texts) > 1:
+            if token_count < MIN_CHILD_CHUNK_TOKENS and len(child_records) > 1:
                 continue
+
+            child_page_start = child_record["page_start"]
+            child_page_end = child_record["page_end"]
+            child_page_label = (
+                str(child_page_start)
+                if child_page_start == child_page_end
+                else f"{child_page_start}-{child_page_end}"
+            )
 
             child_chunks.append(
                 {
@@ -215,9 +279,9 @@ def build_child_chunks(parent_sections):
                     "source": parent["source"],
                     "heading": parent["heading"],
                     "section_path": parent["section_path"],
-                    "page": f"{parent['page_start']}-{parent['page_end']}",
-                    "page_start": parent["page_start"],
-                    "page_end": parent["page_end"],
+                    "page": child_page_label,
+                    "page_start": child_page_start,
+                    "page_end": child_page_end,
                     "extraction_method": ",".join(extraction_methods),
                     "extraction_methods": extraction_methods,
                     "page_types": page_types,

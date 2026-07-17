@@ -49,7 +49,7 @@ PDF_INPUT_PATHS = [Path("folders")]
 FAISS_INDEX_PATH = "faiss_index"
 CHUNKS_DEBUG_PATH = "chunks_files/heading_chunking.json"
 INGESTION_MANIFEST_PATH = "faiss_index/ingestion_manifest.json"
-PIPELINE_VERSION = "phase7-advanced-retrieval-v1"
+PIPELINE_VERSION = "phase7-advanced-retrieval-v2-page-aware"
 
 EMBEDDING_MODEL_CANDIDATES = {
     "mini": "sentence-transformers/all-MiniLM-L6-v2",
@@ -67,11 +67,11 @@ if HUGGINGFACE_LOCAL_FILES_ONLY:
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
-LLM_MODEL_NAME = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
-LLM_MAX_NEW_TOKENS = 300
+LLM_MODEL_NAME = "Qwen/Qwen2.5-3B-Instruct"
+LLM_MAX_NEW_TOKENS = 600
 MAX_CONTEXT_TOKENS = 1400
 MAX_SOURCE_CHUNKS = 4
-MAX_SOURCE_CHUNK_CHARS = 700
+MAX_SOURCE_CHUNK_CHARS = 1200
 MIN_CONTEXT_CHARS = 120
 ANSWER_NOT_FOUND_MESSAGE = "Not found in document."
 
@@ -117,3 +117,8 @@ LOG_LEVEL = os.getenv("RAG_LOG_LEVEL", "INFO").upper()
 LOG_FORMAT = os.getenv("RAG_LOG_FORMAT", "text").lower()
 LOG_FILE = os.getenv("RAG_LOG_FILE", "rag_pipeline.log")
 REQUEST_ID_HEADER = os.getenv("RAG_REQUEST_ID_HEADER", "X-Request-ID")
+
+HUGGING_LOCAL_FILES_ONLY = env_bool("RAG_HF_LOCAL_FILES_ONLY",True)
+if HUGGING_LOCAL_FILES_ONLY:
+    os.environ.setdefault("HF_HUB_OFFLINE","1")
+    os.environ.setdefault("TRANSFORMERS_OFFLINE","1")

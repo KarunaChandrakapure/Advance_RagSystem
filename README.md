@@ -2,6 +2,9 @@
 
 This project builds a basic Retrieval-Augmented Generation (RAG) pipeline over a PDF file.
 
+For diagnosed grounding failures and their fixes, see
+[RAG Grounding Troubleshooting](RAG_GROUNDING_TROUBLESHOOTING.md).
+
 ## Pipeline Flow
 
 ```text
